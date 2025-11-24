@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Service Booking System</title>
+
+    <style>
+        /* SAME STYLING AS RESTAURANT PROJECT — FULLY REUSED */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00a8ff 0%, #9c88ff 100%);
+            min-height: 100vh; padding: 20px;
+        }
+        .container {
+            max-width: 1200px; margin: 0 auto; background: white;
+            border-radius: 20px; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .header {
+            background: linear-gradient(135deg, #00a8ff 0%, #9c88ff 100%);
+            color: white; padding: 30px; text-align: center;
+        }
+        .header h1 { font-size: 2.3em; margin-bottom: 10px; }
+        .header-tag { padding: 8px 15px; background: rgba(255,255,255,0.2);
+            display: inline-block; border-radius: 10px; }
+
+        .nav-tabs {
+            display: flex; background: #f8f9fa; border-bottom: 2px solid #ddd;
+            overflow-x: auto;
+        }
+        .nav-tab {
+            padding: 15px 30px; cursor: pointer; background: transparent;
+            border: none; color: #666; font-weight: bold;
+        }
+        .nav-tab.active { color: #00a8ff; border-bottom: 3px solid #00a8ff; }
+
+        .content { padding: 30px; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Cards, forms, items reused */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { font-weight: bold; margin-bottom: 5px; display: block; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 10px;
+        }
+        .btn {
+            padding: 12px 20px; border-radius: 25px; border: none; cursor: pointer;
+            font-weight: bold; transition: 0.3s;
+        }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-primary { background: #00a8ff; color: white; }
+        .card {
+            padding: 20px; border: 2px solid #eee; border-radius: 15px;
+            margin-bottom: 20px; background: #fafafa;
+        }
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;
+        }
+
+        /* QR codes */
+        .qr-card {
+            border: 2px solid #eee; padding: 20px; border-radius: 15px;
+            text-align: center; background: #f8f9fa;
+        }
+        .qr-card img { width: 200px; height: 200px; }
+
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🚗 Vehicle Service Booking System</h1>
+        <div class="header-tag">Smart Digital Vehicle Service Management</div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="switchView('customer')">Book Service</button>
+        <button class="nav-tab" onclick="switchView('services')">Staff - Manage Services</button>
+        <button class="nav-tab" onclick="switchView('mechanics')">Staff - Manage Mechanics</button>
+        <button class="nav-tab" onclick="switchView('bookings')">Staff - View Bookings</button>
+        <button class="nav-tab" onclick="switchView('qrcodes')">Drop-Off Bay QR Codes</button>
+    </div>
+
+    <div class="content">
+
+        <!-- CUSTOMER VIEW -->
+        <div id="customerView" class="view active">
+            <h2>Book Vehicle Service</h2>
+
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" id="custName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Vehicle Number</label>
+                    <input type="text" id="vehicleNumber" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Service Type</label>
+                    <select id="serviceSelect"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Preferred Date</label>
+                    <input type="date" id="serviceDate" required>
+                </div>
+
+                <button type="submit" class="btn btn-success">Submit Booking</button>
+            </form>
+        </div>
+
+        <!-- MANAGE SERVICES -->
+        <div id="servicesView" class="view">
+            <h2>Manage Service Types</h2>
+
+            <form id="serviceForm">
+                <div class="form-group">
+                    <label>Service Name</label>
+                    <input type="text" id="serviceName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="serviceDesc"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number" id="servicePrice" required>
+                </div>
+                <button class="btn btn-success" type="submit">Add Service</button>
+            </form>
+
+            <h3 style="margin-top:20px;">Available Services</h3>
+            <div id="serviceList" class="grid"></div>
+        </div>
+
+        <!-- MANAGE MECHANICS -->
+        <div id="mechanicsView" class="view">
+            <h2>Manage Mechanics</h2>
+
+            <form id="mechanicForm">
+                <div class="form-group">
+                    <label>Mechanic Name</label>
+                    <input type="text" id="mechName" required>
+                </div>
+                <div class="form-group">
+                    <label>Skill / Specialization</label>
+                    <input type="text" id="mechSkill">
+                </div>
+                <button class="btn btn-success" type="submit">Add Mechanic</button>
+            </form>
+
+            <h3 style="margin-top: 20px;">Mechanic List</h3>
+            <div id="mechanicList" class="grid"></div>
+        </div>
+
+        <!-- VIEW BOOKINGS -->
+        <div id="bookingsView" class="view">
+            <h2>Service Bookings</h2>
+            <div id="bookingList" class="grid"></div>
+        </div>
+
+        <!-- QR CODES VIEW -->
+        <div id="qrcodesView" class="view">
+            <h2>Vehicle Drop-Off Bay QR Codes</h2>
+            <p>Scan to book service for a specific drop-off bay.</p>
+
+            <div id="qrGrid" class="grid"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const API = "http://localhost:8080/api";
+
+    // View Switcher
+    function switchView(view) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+        document.getElementById(view + "View").classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // Load Service Types for Customer Dropdown
+    async function loadServices() {
+        const res = await fetch(`${API}/services`);
+        const data = await res.json();
+
+        document.getElementById("serviceSelect").innerHTML =
+            data.map(s => `<option value="${s.id}">${s.name} - ₹${s.price}</option>`).join("");
+
+        displayServiceCards(data);
+    }
+
+    // Submit Booking
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const booking = {
+            customerName: document.getElementById("custName").value,
+            vehicleNumber: document.getElementById("vehicleNumber").value,
+            serviceTypeId: document.getElementById("serviceSelect").value,
+            preferredDate: document.getElementById("serviceDate").value
+        };
+
+        const res = await fetch(`${API}/bookings`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(booking)
+        });
+
+        if (res.ok) alert("Booking Successful!");
+    });
+
+    // STAFF: Add Service Type
+    document.getElementById("serviceForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const service = {
+            name: document.getElementById("serviceName").value,
+            description: document.getElementById("serviceDesc").value,
+            price: document.getElementById("servicePrice").value
+        };
+
+        await fetch(`${API}/services`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(service)
+        });
+
+        loadServices();
+    });
+
+    function displayServiceCards(services) {
+        const container = document.getElementById("serviceList");
+        container.innerHTML = services.map(s => `
+            <div class="card">
+                <h3>${s.name}</h3>
+                <p>${s.description}</p>
+                <strong>₹${s.price}</strong>
+            </div>
+        `).join("");
+    }
+
+    // STAFF: Add Mechanic
+    document.getElementById("mechanicForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const mechanic = {
+            name: document.getElementById("mechName").value,
+            skill: document.getElementById("mechSkill").value
+        };
+
+        await fetch(`${API}/mechanics`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(mechanic)
+        });
+
+        loadMechanics();
+    });
+
+    async function loadMechanics() {
+        const res = await fetch(`${API}/mechanics`);
+        const data = await res.json();
+
+        document.getElementById('mechanicList').innerHTML = data.map(m => `
+            <div class="card">
+                <h3>${m.name}</h3>
+                <p>${m.skill}</p>
+            </div>
+        `).join('');
+    }
+
+    // STAFF: Load Bookings
+    async function loadBookings() {
+        const res = await fetch(`${API}/bookings`);
+        const data = await res.json();
+
+        document.getElementById("bookingList").innerHTML = data.map(b => `
+            <div class="card">
+                <h3>Booking #${b.id}</h3>
+                <p><strong>${b.customerName}</strong></p>
+                <p>Vehicle: ${b.vehicleNumber}</p>
+                <p>Date: ${b.preferredDate}</p>
+                <p>Status: ${b.status}</p>
+            </div>
+        `).join("");
+    }
+
+    // QR Codes for Drop-off Bays
+    async function generateQRCodes() {
+        let bays = Array.from({length: 20}, (_, i) => i + 1);
+
+        document.getElementById("qrGrid").innerHTML =
+            bays.map(b => `
+                <div class="qr-card">
+                    <h3>Bay ${b}</h3>
+                    <img src="${API}/qrcode/generate/${b}" />
+                </div>
+            `).join("");
+    }
+
+    // Load everything on startup
+    window.onload = () => {
+        loadServices();
+        loadMechanics();
+        loadBookings();
+        generateQRCodes();
+    };
+</script>
+
+</body>
+</html>
