@@ -1,10 +1,3 @@
-# VITyarthi-2
-Here you go!
-Below is a **complete, polished project topic description** for **“Vehicle Service Booking and Management System”**, written in the **same style, structure, and depth** as your *Restaurant QR Menu System* reference.
-You can directly use this in your **README.md**, **statement.md**, or your report.
-
----
-
 # 🚗 Vehicle Service Booking and Management System – Java Project
 
 A complete Java-based web application that enables customers to book vehicle service appointments online and allows service center staff to manage services, mechanics, schedules, and job status in real time.
@@ -232,7 +225,3 @@ This project aligns **perfectly** with the VITyarthi requirements:
 ✔ System architecture + UML + workflow
 ✔ REST API + clean code + modular structure
 ✔ Database + diagrams + end-to-end functionality
-
----
-
-Just tell me **“Generate diagrams”** or **“Create full project report.”**
